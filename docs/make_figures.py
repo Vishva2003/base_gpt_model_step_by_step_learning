@@ -87,8 +87,8 @@ def gpt_map():
         arrow(ax, (10.05, plus), (cx + 0.2, plus), ORANGE)
     ax.text(10.18, 5.7, "residual: skip around", rotation=270, va="center", size=9.5, color=MUTED)
     ax.text(10.18, 2.55, "residual: skip around", rotation=270, va="center", size=9.5, color=MUTED)
-    box(ax, 0.4, -0.35, 0.4, 0.25, "", **have); ax.text(0.95, -0.23, "started in a notebook", va="center", size=10)
-    box(ax, 3.4, -0.35, 0.4, 0.25, "", **todo); ax.text(3.95, -0.23, "still to build", va="center", size=10)
+    box(ax, 0.4, -0.35, 0.4, 0.25, "", **have); ax.text(0.95, -0.23, "also explored in the notebooks", va="center", size=10)
+    box(ax, 3.4, -0.35, 0.4, 0.25, "", **todo); ax.text(3.95, -0.23, "only in tinygpt/", va="center", size=10)
     ax.set_ylim(-0.5, 8.3)
     save(fig, "01-gpt-map.png")
 
@@ -162,7 +162,7 @@ def multi_head_shapes():
         if i: arrow(ax, (0.2 + i * 2.65 - 0.35, 1.62), (0.2 + i * 2.65, 1.62))
     ax.plot([11.55, 11.55, 1.35], [3.2, 2.62, 2.62], color=MUTED, lw=1.5); arrow(ax, (1.35, 2.62), (1.35, 2.05))
     ax.text(6.4, 2.72, "chunk the last dimension into 3", ha="center", size=10, color=MUTED)
-    ax.text(6.65, 0.78, "missing from the first version of the notebook", ha="center", size=10)
+    ax.text(6.65, 0.78, "this step is missing from the notebook", ha="center", size=10)
     ax.text(0.2, 0.2, "Shapes read [batch, tokens, features], or [batch, heads, tokens, features] once the heads are split and swapped.",
             size=10, color=MUTED)
     save(fig, "04-multi-head-shapes.png")
@@ -200,7 +200,137 @@ def positional():
     save(fig, "06-positional-encoding.png")
 
 
+HAVE, PLAIN = dict(face="#e3effd", edge=BLUE), {}
+WARM = dict(face="#fdeade", edge=ORANGE)
+
+
+def embeddings_flow():
+    fig, ax = canvas(13.6, 2.3)
+    rows = [("ids", "(B, T)", PLAIN), ("look up in table", "(B, T, C)", HAVE), ("multiply by √C", "(B, T, C)", PLAIN),
+            ("add position", "(B, T, C)", WARM), ("dropout", "(B, T, C)", PLAIN)]
+    for i, (t, s, st) in enumerate(rows):
+        x = 0.2 + i * 2.7
+        box(ax, x, 1.1, 2.3, 0.85, t, s, **st)
+        if i:
+            arrow(ax, (x - 0.4, 1.52), (x, 1.52))
+    ax.text(4.05, 0.72, "V × C learned numbers", ha="center", size=10, color=MUTED)
+    ax.text(9.45, 0.72, "fixed sines and cosines", ha="center", size=10, color=MUTED)
+    save(fig, "07-embeddings.png")
+
+
+def attention_masks():
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.4))
+    src = ["le", "chat", "s'assit"]
+    kinds = [("Encoder self-attention", np.ones((4, 4)), TOKENS, "every token sees every token"),
+             ("Decoder self-attention", np.tril(np.ones((4, 4))), TOKENS, "only itself and earlier tokens"),
+             ("Cross-attention", np.ones((4, 3)), src, "target tokens see the whole source")]
+    for ax, (title, m, cols, note) in zip(axes, kinds):
+        for i in range(m.shape[0]):
+            for j in range(m.shape[1]):
+                on = m[i, j] == 1
+                ax.add_patch(plt.Rectangle((j + .04, i + .04), .92, .92, fc="#9dc8f7" if on else "#f3f3f3"))
+                ax.text(j + .5, i + .5, "✓" if on else "−∞", ha="center", va="center", color=INK if on else MUTED)
+        pad = (4 - len(cols)) / 2  # centre the narrower cross-attention grid
+        ax.set(xlim=(-pad, len(cols) + pad), ylim=(4, 0), aspect="equal")
+        ax.set_xticks(np.arange(len(cols)) + .5, cols); ax.set_yticks(np.arange(4) + .5, TOKENS)
+        ax.tick_params(length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(title, pad=10); ax.set_xlabel(note)
+    axes[0].set_ylabel("token doing the looking")
+    fig.tight_layout(w_pad=2)
+    save(fig, "08-attention-masks.png")
+
+
+def draw_block(ax, x0, top, parts, shape, w=3.4):
+    """Draw pre-norm sublayers downwards. parts: (title, subtitle, style, side input label or None)."""
+    cx, side = x0 + w / 2, x0 + w + 0.45
+    ax.text(cx, top + 0.12, f"x  {shape}", ha="center", size=10, color=MUTED)
+    y = top
+    for title, sub, style, extra in parts:
+        ax.plot([cx, side, side], [y - 0.2, y - 0.2, y - 2.65], color=ORANGE, lw=1.8)
+        arrow(ax, (cx, y), (cx, y - 0.45))
+        box(ax, x0, y - 0.95, w, 0.5, "LayerNorm")
+        arrow(ax, (cx, y - 0.95), (cx, y - 1.25))
+        box(ax, x0, y - 2.05, w, 0.8, title, sub, **style)
+        arrow(ax, (cx, y - 2.05), (cx, y - 2.45))
+        ax.add_patch(plt.Circle((cx, y - 2.65), 0.2, fc="white", ec=INK, lw=1.4))
+        ax.text(cx, y - 2.66, "+", ha="center", va="center", size=14)
+        arrow(ax, (side, y - 2.65), (cx + 0.2, y - 2.65), ORANGE)
+        if extra:
+            ax.text(x0 - 1.0, y - 1.65, extra, ha="center", va="center", size=10, color=MUTED)
+            arrow(ax, (x0 - 0.45, y - 1.65), (x0, y - 1.65))
+        y -= 2.85
+    arrow(ax, (cx, y), (cx, y - 0.4))
+    ax.text(cx, y - 0.62, f"output  {shape}", ha="center", size=10, color=MUTED)
+
+
+FFN = ("Feed-forward", "C → F → C, with GELU", PLAIN, None)
+
+
+def encoder_block():
+    fig, ax = canvas(5, 7.2)
+    draw_block(ax, 0.4, 6.7, [("Multi-head self-attention", "no mask: looks both ways", HAVE, None), FFN], "(B, S, C)")
+    save(fig, "09-encoder-block.png")
+
+
+def decoder_blocks():
+    fig, ax = canvas(12, 10.6)
+    causal = ("Causal self-attention", "looks at earlier tokens only", HAVE, None)
+    ax.text(2.1, 10.3, "DecoderBlock (step 06)", ha="center", size=13, weight="bold")
+    draw_block(ax, 0.4, 9.6, [causal, FFN], "(B, T, C)")
+    ax.text(9.2, 10.3, "CrossAttentionDecoderBlock (step 05)", ha="center", size=13, weight="bold")
+    draw_block(ax, 7.5, 9.6, [causal, ("Cross-attention", "q from x, k and v from memory", WARM, "memory\n(B, S, C)"), FFN],
+               "(B, T, C)")
+    save(fig, "10-decoder-blocks.png")
+
+
+def column(ax, x, top, rows, w=3.6):
+    y = top
+    for i, (t, s, st) in enumerate(rows):
+        box(ax, x, y - 0.75, w, 0.75, t, s, **st)
+        if i < len(rows) - 1:
+            arrow(ax, (x + w / 2, y - 0.75), (x + w / 2, y - 1.1))
+        y -= 1.1
+
+
+def full_transformer():
+    fig, ax = canvas(10, 6.6)
+    ax.text(2.2, 6.3, "Encoder", ha="center", size=13, weight="bold")
+    ax.text(7.8, 6.3, "Decoder", ha="center", size=13, weight="bold")
+    column(ax, 0.4, 6.0, [("Source ids", "(B, S)", PLAIN), ("Embeddings", "(B, S, C)", PLAIN),
+                          ("Encoder block × N", "(B, S, C)", HAVE), ("LayerNorm: memory", "(B, S, C)", PLAIN)])
+    column(ax, 6.0, 6.0, [("Target ids", "(B, T)", PLAIN), ("Embeddings", "(B, T, C)", PLAIN),
+                          ("Decoder block × N", "with cross-attention (B, T, C)", WARM), ("LayerNorm", "(B, T, C)", PLAIN),
+                          ("Linear, tied to embeddings", "logits (B, T, Vt)", PLAIN)])
+    ax.plot([4.0, 5.0, 5.0], [2.325, 2.325, 3.425], color=ORANGE, lw=1.8)
+    arrow(ax, (5.0, 3.425), (6.0, 3.425), ORANGE)
+    ax.text(2.2, 1.65, "read by every decoder block", ha="center", size=10, color=MUTED)
+    save(fig, "11-full-transformer.png")
+
+
+def tinygpt():
+    fig, ax = canvas(9.6, 7.6)
+    column(ax, 0.4, 7.3, [("Token ids", "(B, T)", PLAIN), ("Embeddings", "(B, T, C)", PLAIN),
+                          ("Decoder block × N", "(B, T, C)", HAVE), ("LayerNorm", "(B, T, C)", PLAIN),
+                          ("Linear, tied to embeddings", "logits (B, T, V)", PLAIN)])
+    ax.text(7.2, 7.05, "Generating, one token at a time", ha="center", size=12, weight="bold")
+    side = [("Take the last position", "(B, V)", 2.15), ("Temperature, top-k, softmax", "(B, V)", 3.45),
+            ("Sample one id", "(B, 1)", 4.75)]
+    for t, s, y in side:
+        box(ax, 5.6, y, 3.2, 0.8, t, s, **WARM)
+    arrow(ax, (4.0, 2.525), (5.6, 2.525))
+    arrow(ax, (7.2, 2.95), (7.2, 3.45)); arrow(ax, (7.2, 4.25), (7.2, 4.75))
+    ax.plot([7.2, 7.2], [5.55, 6.3], color=ORANGE, lw=1.8)
+    ax.plot([7.2, 4.7, 4.7], [6.3, 6.3, 6.925], color=ORANGE, lw=1.8)
+    arrow(ax, (4.7, 6.925), (4.0, 6.925), ORANGE)
+    ax.text(7.35, 5.95, "add to the end, repeat", va="center", size=10, color=MUTED)
+    ax.set_ylim(1.9, 7.5)
+    save(fig, "12-tinygpt.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (gpt_map, attention_steps, why_scale, multi_head_shapes, join_heads, positional):
+    for f in (gpt_map, attention_steps, why_scale, multi_head_shapes, join_heads, positional,
+              embeddings_flow, attention_masks, encoder_block, decoder_blocks, full_transformer, tinygpt):
         f()

@@ -1,11 +1,14 @@
 # base_gpt_model_step_by_step_learning
 
-Building a small GPT from scratch in PyTorch, one piece at a time, to understand what every part does. Each piece starts as a notebook with small tensors you can print and check.
+Building a small GPT from scratch in PyTorch, one piece at a time, to understand what every part does. There are two parts to the repository:
 
-**Start here:** read [the whole model](#the-whole-model), then work through [step 1](docs/step-1-multi-head-attention.md).
+- **Notebooks**: early experiments with attention and positional encoding, using small tensors you can print and check.
+- **[`tinygpt/`](tinygpt)**: the complete model in six small steps. Each has readable code, its own README and a self-test.
+
+**Start here:** read [the whole model](#the-whole-model), then open the steps in order.
 
 - [Set up](#set-up)
-- [Progress](#progress)
+- [The six steps](#the-six-steps)
 - [The whole model](#the-whole-model)
 - [Part 1: self-attention](#part-1-self-attention)
 - [Part 2: multi-head attention](#part-2-multi-head-attention)
@@ -24,16 +27,33 @@ pip install numpy torch jupyter
 jupyter notebook
 ```
 
-Open the notebooks in this order: `self_attention_machanism.ipynb`, `Multihead_attention.ipynb`, `positional_encoding.ipynb`. The notebooks so far run on an ordinary CPU.
+Open the notebooks in this order: `self_attention_machanism.ipynb`, `Multihead_attention.ipynb`, `positional_encoding.ipynb`.
 
-## Progress
+To see the finished model learn two sentences and write them back, which takes a few seconds:
 
-| Step | What gets built | Status |
+```bash
+cd tinygpt/06_tinygpt_complete
+python model.py
+```
+
+Everything runs on an ordinary CPU.
+
+## The six steps
+
+| Step | What it builds | Explained below |
 |---|---|---|
-| 1 | Correct, reusable multi-head attention and positional encoding | Notebooks started, [two fixes to make](docs/step-1-multi-head-attention.md) |
-| 2 | Transformer block | Not started |
-| 3 | Full GPT model | Not started |
-| 4 | Training and text generation | Not started |
+| [01 Embeddings](tinygpt/01_embeddings/README.md) | Token vectors plus position | [Part 3](#part-3-positional-encoding) |
+| [02 Attention](tinygpt/02_attention/README.md) | Multi-head attention and the causal mask | [Part 1](#part-1-self-attention), [Part 2](#part-2-multi-head-attention) |
+| [03 Encoder block](tinygpt/03_encoder_block/README.md) | A block that reads in both directions | [Part 4](#part-4-the-transformer-block) |
+| [04 Decoder block](tinygpt/04_decoder_block/README.md) | A block that only sees earlier tokens | [Part 4](#part-4-the-transformer-block) |
+| [05 Full transformer](tinygpt/05_full_transformer/README.md) | Encoder and decoder together, as used for translation | |
+| [06 TinyGPT](tinygpt/06_tinygpt_complete/README.md) | The complete GPT, with text generation | [Part 5](#part-5-the-full-gpt), [Part 6](#part-6-training-and-generating-text) |
+
+To learn only about GPT, read 01, 02, 04 and 06. Steps 03 and 05 cover the encoder, which a GPT does not use, although 04 borrows its feed-forward layer from 03.
+
+Each folder can be tested on its own with `python model.py`. The project rules are in [`tinygpt/CLAUDE.md`](tinygpt/CLAUDE.md).
+
+**Want to practise?** The [attention exercise](docs/step-1-multi-head-attention.md) guides you through fixing the notebooks yourself, with hints and checks.
 
 ## The whole model
 
@@ -54,7 +74,7 @@ The main tensor has the shape `[batch, tokens, d_model]`, and every block return
 
 ## Part 1: self-attention
 
-Notebook: [`self_attention_machanism.ipynb`](self_attention_machanism.ipynb)
+Notebook: [`self_attention_machanism.ipynb`](self_attention_machanism.ipynb) · Code: [step 02](tinygpt/02_attention/README.md)
 
 ### The problem it solves
 
@@ -110,7 +130,7 @@ A useful check: the first token can only look at itself, so the first row of `ne
 
 ## Part 2: multi-head attention
 
-Notebook: [`Multihead_attention.ipynb`](Multihead_attention.ipynb)
+Notebook: [`Multihead_attention.ipynb`](Multihead_attention.ipynb) · Code: [step 02](tinygpt/02_attention/README.md)
 
 ### Why use several heads
 
@@ -124,7 +144,7 @@ Most mistakes here are shape mistakes, so trace this with the notebook open:
 
 ![Flow of tensor shapes through multi-head attention](docs/images/04-multi-head-shapes.png)
 
-- **One linear layer, three times as wide.** `512 → 1536` makes `q`, `k` and `v` in one go, which is the same as three separate `512 → 512` layers.
+- **One linear layer, three times as wide.** `512 → 1536` makes `q`, `k` and `v` in one go. This does the same job as three separate `512 → 512` layers, which is how step 02 writes it.
 - **Split into heads.** The 1536 numbers become 8 groups of 192.
 - **Swap heads and tokens.** `matmul` works on the last two dimensions and treats the others as batches. With `[batch, heads, tokens, features]`, one call runs all 8 heads at once.
 - **Chunk.** Each group of 192 splits into `q`, `k` and `v` of 64 each.
@@ -140,11 +160,11 @@ Most mistakes here are shape mistakes, so trace this with the notebook open:
 
 The shape is `[1, 4, 512]` in both cases, so **there is no error message**. But on the left, the output for "the" contains pieces of "down", a token it should never see. The mask did its job, and then the reshape undid it.
 
-The notebook currently does the version on the left. Fixing it is the main task of [step 1](docs/step-1-multi-head-attention.md).
+The notebook does the version on the left. Step 02 does the version on the right, in `join_heads`. You can fix the notebook yourself in the [attention exercise](docs/step-1-multi-head-attention.md).
 
 ## Part 3: positional encoding
 
-Notebook: [`positional_encoding.ipynb`](positional_encoding.ipynb)
+Notebook: [`positional_encoding.ipynb`](positional_encoding.ipynb) · Code: [step 01](tinygpt/01_embeddings/README.md)
 
 ### The problem it solves
 
@@ -164,13 +184,15 @@ Think of a clock. The second hand moves fast, the hour hand moves slowly, and to
 
 ![Two heatmaps comparing the current sine and cosine order with the original order](docs/images/06-positional-encoding.png)
 
-Each row is the vector for one position. The notebook produces the layout on the left. The original Transformer paper alternates them, as on the right. Both hold the same numbers in a different column order, so the left one can still work. Matching the formula makes your results easier to compare with other code.
+Each row is the vector for one position. The notebook produces the layout on the left. The original Transformer paper alternates them, as on the right, and so does step 01. Both hold the same numbers in a different column order, so the left one can still work. Matching the formula makes your results easier to compare with other code.
 
 The encoding is **added** to the token embedding, `x = x + PE`, so the shape stays `[batch, tokens, d_model]`.
 
 ## Part 4: the transformer block
 
-*To be built in step 2.* The right side of the [map](#the-whole-model) shows one block. In code it comes down to two lines:
+Code: [step 04](tinygpt/04_decoder_block/README.md)
+
+The right side of the [map](#the-whole-model) shows one block. In outline it comes down to two lines:
 
 ```python
 x = x + attention(norm1(x))
@@ -184,7 +206,9 @@ x = x + feed_forward(norm2(x))
 
 ## Part 5: the full GPT
 
-*To be built in step 3.* This connects everything on the left side of the map:
+Code: [step 06](tinygpt/06_tinygpt_complete/README.md)
+
+This connects everything on the left side of the map:
 
 ```text
 ids               [batch, tokens]
@@ -199,7 +223,7 @@ The final scores are called **logits**. There is one row for each input position
 
 ## Part 6: training and generating text
 
-*To be built in step 4.*
+Code: [step 06](tinygpt/06_tinygpt_complete/README.md)
 
 **Training.** The target is the input moved along by one:
 
@@ -220,15 +244,13 @@ There is a handy check before training. An untrained model should guess about ev
 
 ## Design choices
 
-These are the proposed choices for the steps still to come. All can be changed later.
-
 | Choice | Why | What it costs |
 |---|---|---|
-| Character-level tokenizer | A few lines of code and a tiny vocabulary | Must learn spelling, and sequences are longer |
-| Tiny Shakespeare dataset | About 1 MB, so experiments are quick | Text sounds like Shakespeare and often makes little sense |
 | Layer norm *before* each layer | Easier to train, and used by GPT-2 | Differs from the original 2017 Transformer diagram |
-| Sine and cosine positions | Already in your notebook, with nothing to learn | GPT-2 uses learned positions, a good experiment for later |
-| 4 blocks, 4 heads, `d_model = 128`, 128-token context | About 0.8 million parameters, small enough to experiment with | Far too small for general knowledge or conversation |
+| Sine and cosine positions | Already explored in the notebook, with nothing to learn | GPT-2 uses learned positions, a good experiment to try |
+| Output layer shares the embedding table | Saves `vocab_size × d_model` parameters | The two tables cannot specialise separately |
+| Each step loads earlier steps by file path | Folder names like `02_attention` cannot be used in a normal `import` | A short `load_step` function is repeated in steps 03 to 06 |
+| 4 blocks, 4 heads, `d_model = 128`, 128-token context | 801,664 parameters, small enough to experiment with | Far too small for general knowledge or conversation |
 
 ## Images
 

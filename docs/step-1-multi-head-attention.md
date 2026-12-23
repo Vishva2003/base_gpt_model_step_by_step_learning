@@ -1,11 +1,11 @@
-# Step 1: correct, reusable attention
+# Practice: fix the attention notebooks
 
-You write the code in this step. Each task explains the goal and gives you a check to run. Try it before you open the hints.
+This is an optional exercise where you write the code. The finished versions are in [`tinygpt/02_attention`](../tinygpt/02_attention/model.py) and [`tinygpt/01_embeddings`](../tinygpt/01_embeddings/model.py), so avoid opening those until you have tried. Each task explains the goal and gives you a check to run. Try it before you open the hints.
 
 By the end you will have:
 
 - multi-head attention that never leaks future tokens
-- a `MultiHeadAttention` class ready for the transformer block
+- your own `MultiHeadAttention` class
 - positional encoding that matches the formula and is added to its input
 
 Background: [Part 2](../README.md#part-2-multi-head-attention) and [Part 3](../README.md#part-3-positional-encoding) of the README.
@@ -137,7 +137,7 @@ assert mha(torch.randn(3, 7, 512)).shape == (3, 7, 512)
 print("all checks passed")
 ```
 
-The middle check is the important one, because it tests the property a GPT depends on: **the past must not depend on the future.** With the original join it fails, even though every shape is right. We will use the same test on the full model in step 3.
+The middle check is the important one, because it tests the property a GPT depends on: **the past must not depend on the future.** With the original join it fails, even though every shape is right. The self-tests in `tinygpt/` use the same idea on the full model.
 
 ## Task 5: finish positional encoding
 
@@ -178,7 +178,7 @@ print("all checks passed")
 
 ## When you are done
 
-Commit your notebooks and ask for a review. Being able to explain these in your own words means you are ready for step 2:
+Compare your class with the one in `tinygpt/02_attention/model.py`. Then try to explain these in your own words:
 
 - Why does the wrong join raise no error?
 - Why does the mask use `-inf` and not `0`?
