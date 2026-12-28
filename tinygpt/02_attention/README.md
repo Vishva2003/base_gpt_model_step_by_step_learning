@@ -4,7 +4,7 @@
 
 Attention is how tokens share information. Each token compares itself with other tokens, decides how much each one matters, and collects a weighted mix of what they offer. Multi-head attention does this several times side by side, so a token can look for different things at once.
 
-The [main README](../../README.md#part-1-self-attention) explains queries, keys and values slowly, with worked numbers. This page describes the code.
+The [main README](../../README.md#lecture-3-attention) explains queries, keys and values slowly, with worked numbers. This page describes the code.
 
 ## Shapes
 
