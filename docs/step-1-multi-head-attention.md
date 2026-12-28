@@ -1,6 +1,10 @@
-# Practice: fix the attention notebooks
+# Practice: fix the original attention notebooks
 
-This is an optional exercise where you write the code. The finished versions are in [`tinygpt/02_attention`](../tinygpt/02_attention/model.py) and [`tinygpt/01_embeddings`](../tinygpt/01_embeddings/model.py), so avoid opening those until you have tried. Each task explains the goal and gives you a check to run. Try it before you open the hints.
+This is an optional exercise where you write the code. The finished versions are in [`tinygpt/02_attention`](../tinygpt/02_attention/model.py) and [`tinygpt/01_embeddings`](../tinygpt/01_embeddings/model.py), and the notebooks now explain them too, so avoid opening those until you have tried.
+
+**Start from the original notebooks,** which still contain the mistakes: [`Multihead_attention.ipynb`](https://github.com/Vishva2003/base_gpt_model_step_by_step_learning/blob/e16a8a393e5990788f84de6334863d2b8151aba8/Multihead_attention.ipynb), [`positional_encoding.ipynb`](https://github.com/Vishva2003/base_gpt_model_step_by_step_learning/blob/e16a8a393e5990788f84de6334863d2b8151aba8/positional_encoding.ipynb) and [`self_attention_machanism.ipynb`](https://github.com/Vishva2003/base_gpt_model_step_by_step_learning/blob/e16a8a393e5990788f84de6334863d2b8151aba8/self_attention_machanism.ipynb). Download them into a separate folder, so that they do not replace the new ones.
+
+Each task explains the goal and gives you a check to run. Try it before you open the hints.
 
 By the end you will have:
 
@@ -12,7 +16,7 @@ Background: [Lecture 4](../README.md#lecture-4-many-heads) and [Lecture 2](../RE
 
 ## Task 1: see the leak for yourself
 
-Work in `Multihead_attention.ipynb`. Run every cell, then add this one at the end:
+Work in the original `Multihead_attention.ipynb`. Run every cell, then add this one at the end:
 
 ```python
 labels = torch.arange(seq_length).reshape(1, 1, seq_length, 1)
@@ -61,7 +65,7 @@ If you use `.view()` in place of `.reshape()`, PyTorch raises an error after `pe
 
 ## Task 3: remove the hidden global
 
-Your `multihead_attention(q, k, v, mask)` function uses `d_k`, which is defined in a different cell. If you later call it with another head size, it will silently use the old value. Make the function work out `d_k` from its own inputs. The `scaled_values` function in the NumPy notebook has the same problem.
+Your `multihead_attention(q, k, v, mask)` function uses `d_k`, which is defined in a different cell. If you later call it with another head size, it will silently use the old value. Make the function work out `d_k` from its own inputs. The `scaled_values` function in the original NumPy notebook has the same problem.
 
 <details>
 <summary>Hint</summary>
@@ -141,7 +145,7 @@ The middle check is the important one, because it tests the property a GPT depen
 
 ## Task 5: finish positional encoding
 
-Work in `positional_encoding.ipynb`.
+Work in the original `positional_encoding.ipynb`.
 
 1. **Fix the order.** Make sine and cosine alternate: `sin, cos, sin, cos, …`.
 2. **Use the input.** `forward` currently returns only the encoding. Make it accept `x` with shape `[batch, tokens, d_model]` and return `x` plus the encoding for the first `tokens` positions.

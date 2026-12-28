@@ -8,7 +8,7 @@ This repository builds a small GPT in PyTorch, one component at a time, until it
 
 ## Contents
 
-- [Quick start](#quick-start)
+- [Quick start](#quick-start), with [the notebooks](#the-notebooks)
 - [The question behind the whole course](#the-question-behind-the-whole-course)
 - [Architecture](#architecture): goals, components, data flow, interfaces
 - **The lectures**
@@ -51,6 +51,23 @@ In a few seconds, on an ordinary CPU, the model checks itself, learns two senten
 
 Your losses may differ slightly. By the end of Lecture 8 you should be able to explain every line of that output.
 
+### The notebooks
+
+Each notebook builds one part in small steps, and ends with a check and a few exercises. Each one runs on its own, on an ordinary CPU, in well under a minute.
+
+| | Notebook | What you build |
+|---|---|---|
+| 1 | [Token embeddings](token_embeddings.ipynb) | Text into vectors |
+| 2 | [Positional encoding](positional_encoding.ipynb) | A pattern that tells the model the order |
+| 3 | [Self-attention](self_attention_machanism.ipynb) | Attention by hand, in NumPy |
+| 4 | [Multi-head attention](Multihead_attention.ipynb) | Several attentions side by side |
+| 5 | [The encoder block](encoder_block.ipynb) | Feed-forward network, LayerNorm and residual connections |
+| 6 | [The decoder block](decoder_block.ipynb) | The mask, and cross-attention |
+| 7 | [The full transformer](full_transformer.ipynb) (optional) | A model that learns to write words backwards |
+| 8 | [The complete TinyGPT](tinygpt_complete.ipynb) | A GPT that you train and let write |
+
+To open them, run `pip install torch numpy matplotlib jupyter`, then `jupyter notebook`.
+
 ### Choose your route
 
 | If you want to | Read |
@@ -58,6 +75,7 @@ Your losses may differ slightly. By the end of Lecture 8 you should be able to e
 | Understand GPT as quickly as possible | Lectures 1 to 8, with steps 01, 02, 04 and 06 open beside you |
 | Understand the original encoder-decoder design as well | The same, plus steps [03](tinygpt/03_encoder_block/README.md) and [05](tinygpt/05_full_transformer/README.md) |
 | See how the system fits together | [Architecture](#architecture), then the [design review](#design-review) |
+| Learn by running small cells, in simple English | The [eight notebooks](#the-notebooks), in order |
 | Practise by writing code | The [attention exercise](docs/step-1-multi-head-attention.md), which has hints and checks |
 
 ## The question behind the whole course
@@ -171,7 +189,7 @@ All settings live in dataclasses, so there are no unexplained numbers inside the
 
 ## Lecture 1: From text to vectors
 
-*Code: [step 01](tinygpt/01_embeddings/README.md)*
+*Code: [step 01](tinygpt/01_embeddings/README.md) · Notebook: [`token_embeddings.ipynb`](token_embeddings.ipynb)*
 
 **The problem.** A network multiplies and adds. The word "cat" cannot be multiplied.
 
@@ -203,7 +221,7 @@ $$PE_{(pos,\ i)} = \sin\left(\frac{pos}{10000^{i/C}}\right) \qquad PE_{(pos,\ i+
 
 ![Two heatmaps comparing the notebook's sine and cosine order with the original order](docs/images/06-positional-encoding.png)
 
-Each row above is the pattern for one position. The notebook puts all sines first, as on the left. Step 01 alternates them, as in the original paper and on the right. They hold the same numbers in a different order, so either can work, but matching the paper makes results easier to compare.
+Each row above is the pattern for one position. Stacking on the wrong dimension puts all sines first, as on the left. The notebook shows this first try and then the fix. Step 01 alternates sine and cosine, as in the original paper and on the right. They hold the same numbers in a different order, so either can work, but matching the paper makes results easier to compare.
 
 **Why add it and not attach it to the end?** Attaching would make every vector wider, and every later layer more expensive. Adding keeps the shape at `(B, T, C)`, and the model learns to tell the two signals apart.
 
@@ -329,11 +347,11 @@ This deserves your full attention, because the mistake produces **no error messa
 
 The shape is correct in both cases. But on the left, the output for "the" contains pieces of "down", a token it must never see. The mask did its job, and one careless line undid it.
 
-The notebook contains the version on the left, and step 02 the version on the right. Mending the notebook is the [attention exercise](docs/step-1-multi-head-attention.md). The wider lesson: **a correct shape is not proof of a correct calculation.** That is why the self-tests check behaviour as well as shapes.
+The notebook shows both versions, first the mistake and then the fix, and step 02 uses the one on the right. To find and mend the mistake yourself, try the [attention exercise](docs/step-1-multi-head-attention.md) before you open the notebook. The wider lesson: **a correct shape is not proof of a correct calculation.** That is why the self-tests check behaviour as well as shapes.
 
 ## Lecture 5: The block
 
-*Code: [step 04](tinygpt/04_decoder_block/README.md), and [step 03](tinygpt/03_encoder_block/README.md) for the feed-forward network*
+*Code: [step 04](tinygpt/04_decoder_block/README.md), and [step 03](tinygpt/03_encoder_block/README.md) for the feed-forward network · Notebooks: [`encoder_block.ipynb`](encoder_block.ipynb), [`decoder_block.ipynb`](decoder_block.ipynb)*
 
 **The problem.** Attention only *gathers*. Something must work on what was gathered, and we want to repeat the cycle many times without training falling apart.
 
@@ -368,7 +386,7 @@ The arithmetic never changes. What separates a model that reads from a model tha
 
 ## Lecture 6: The complete GPT
 
-*Code: [step 06](tinygpt/06_tinygpt_complete/README.md)*
+*Code: [step 06](tinygpt/06_tinygpt_complete/README.md) · Notebook: [`tinygpt_complete.ipynb`](tinygpt_complete.ipynb)*
 
 Now we assemble. The heart of `TinyGPT.forward` is short enough to quote:
 
@@ -397,7 +415,7 @@ logits = self.lm_head(x)      # (B, T, V)
 
 ## Lecture 7: Learning
 
-*Code: `training_demo` in [step 06](tinygpt/06_tinygpt_complete/model.py)*
+*Code: `training_demo` in [step 06](tinygpt/06_tinygpt_complete/model.py) · Notebook: [`tinygpt_complete.ipynb`](tinygpt_complete.ipynb), from step 3*
 
 **The problem.** The model we have built is full of random numbers. It has a shape but no knowledge.
 
@@ -425,7 +443,7 @@ Each training step has four moves:
 
 ## Lecture 8: Writing
 
-*Code: `TinyGPT.generate` in [step 06](tinygpt/06_tinygpt_complete/model.py)*
+*Code: `TinyGPT.generate` in [step 06](tinygpt/06_tinygpt_complete/model.py) · Notebook: [`tinygpt_complete.ipynb`](tinygpt_complete.ipynb), from step 5*
 
 The model gives probabilities for one token. To write, we ask, choose, append, and ask again.
 
@@ -579,9 +597,7 @@ Come to the tutorial with answers, not only with questions.
 │   ├── step-1-multi-head-attention.md a guided exercise
 │   ├── make_figures.py                draws every image
 │   └── images/
-├── self_attention_machanism.ipynb     early experiments, in reading order
-├── Multihead_attention.ipynb
-└── positional_encoding.ipynb
+└── *.ipynb                            eight notebooks, listed under Quick start
 ```
 
 **Run every self-test**, from the repository root:
@@ -590,7 +606,7 @@ Come to the tutorial with answers, not only with questions.
 for step in tinygpt/0*/; do (cd "$step" && python model.py) || break; done
 ```
 
-**Open the notebooks:** `pip install jupyter`, then `jupyter notebook`. They are kept as a record of the early work, including the two mistakes discussed in Lectures 2 and 4.
+**Check the notebooks** after a change: `jupyter nbconvert --to notebook --execute --inplace *.ipynb`. It stops at the first check that fails, and it saves the new outputs.
 
 **Redraw the images:** `pip install matplotlib`, then `python docs/make_figures.py`.
 
