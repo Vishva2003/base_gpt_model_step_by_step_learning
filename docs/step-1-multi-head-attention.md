@@ -8,7 +8,7 @@ By the end you will have:
 - your own `MultiHeadAttention` class
 - positional encoding that matches the formula and is added to its input
 
-Background: [Part 2](../README.md#part-2-multi-head-attention) and [Part 3](../README.md#part-3-positional-encoding) of the README.
+Background: [Lecture 4](../README.md#lecture-4-many-heads) and [Lecture 2](../README.md#lecture-2-giving-the-model-a-sense-of-order) of the README.
 
 ## Task 1: see the leak for yourself
 

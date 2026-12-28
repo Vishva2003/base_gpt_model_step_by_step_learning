@@ -88,7 +88,7 @@ def gpt_map():
     ax.text(10.18, 5.7, "residual: skip around", rotation=270, va="center", size=9.5, color=MUTED)
     ax.text(10.18, 2.55, "residual: skip around", rotation=270, va="center", size=9.5, color=MUTED)
     box(ax, 0.4, -0.35, 0.4, 0.25, "", **have); ax.text(0.95, -0.23, "also explored in the notebooks", va="center", size=10)
-    box(ax, 3.4, -0.35, 0.4, 0.25, "", **todo); ax.text(3.95, -0.23, "only in tinygpt/", va="center", size=10)
+    box(ax, 4.15, -0.35, 0.4, 0.25, "", **todo); ax.text(4.7, -0.23, "only in tinygpt/", va="center", size=10)
     ax.set_ylim(-0.5, 8.3)
     save(fig, "01-gpt-map.png")
 
