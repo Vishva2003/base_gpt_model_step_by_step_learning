@@ -589,7 +589,6 @@ Come to the tutorial with answers, not only with questions.
 .
 ├── README.md                          this course
 ├── tinygpt/                           the model, in six steps
-│   ├── CLAUDE.md                      project rules
 │   └── 01_embeddings/ … 06_tinygpt_complete/
 │       ├── model.py                   code and self-test
 │       └── README.md                  exact shapes and equations
@@ -610,7 +609,7 @@ for step in tinygpt/0*/; do (cd "$step" && python model.py) || break; done
 
 **Redraw the images:** `pip install matplotlib`, then `python docs/make_figures.py`.
 
-**Before you change a step,** read [`tinygpt/CLAUDE.md`](tinygpt/CLAUDE.md). In short: use PyTorch only, comment every shape, keep settings in the config, make the self-test pass, and update that step's README in the same change.
+**Before you change a step,** keep to these rules: use PyTorch only, comment every shape, keep settings in the config, make the self-test pass, and update that step's README in the same change.
 
 ## Further reading
 
